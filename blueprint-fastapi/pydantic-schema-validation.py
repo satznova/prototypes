@@ -26,6 +26,26 @@ app = FastAPI(title="LLM + Pydantic Blueprint", version="1.0.0")
 
 
 # ── 1. Schemas ────────────────────────────────────────────────
+# THREE contracts, three models (they CAN and often SHOULD differ):
+#   Request model   (RecipeRequest)  client -> API    FastAPI body validation
+#   LLM model       (Recipe)         LLM -> server    response_schema + model_validate_json
+#   Response model  (response_model) API -> client    FastAPI output filter + /docs
+#
+# Here Recipe is reused for LLM output AND API response because they are
+# identical (fine for a prototype). Split them when:
+#   - API adds server-side fields (id, created_at, usage) the LLM shouldn't make
+#   - LLM returns extras (reasoning, confidence) you log but don't expose
+#   - Gemini's schema subset needs a simpler model than your strict API rules
+#   - You want to change prompt/LLM schema without breaking API clients
+#
+#   class RecipeLLMOutput(BaseModel): ...      # what the LLM fills in
+#   class RecipeResponse(BaseModel): ...       # what the client receives
+#
+#   @app.post("/recipes", response_model=RecipeResponse)
+#   def generate_recipe(body: RecipeRequest):
+#       llm = RecipeLLMOutput.model_validate_json(call_llm(body.prompt))
+#       return RecipeResponse(id=str(uuid4()), **llm.model_dump())
+#
 # The output schema: what we WANT the LLM to return.
 # Field(description=...) matters — the LLM reads these as instructions.
 class Ingredient(BaseModel):
@@ -90,6 +110,15 @@ def call_llm(prompt: str, bad: bool = False) -> str:
 
 
 # ── 3. Routes ─────────────────────────────────────────────────
+# GET vs POST (quick reference)
+#   GET  = read. Input via URL only (path/query params). No side effects,
+#          safe to repeat, cacheable.          e.g. GET /schema
+#   POST = send data to process/create. Input via JSON body (Pydantic model).
+#          Side effects OK, not cached.        e.g. POST /recipes
+#   LLM calls use POST: structured/long input, costly, non-deterministic,
+#   and prompts shouldn't end up in URLs/logs.
+#
+# Clients discover the schemas from /docs (Swagger UI) and /openapi.json.
 
 # See the exact JSON Schema that would be handed to the LLM.
 @app.get("/schema")
