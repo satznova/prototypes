@@ -1,0 +1,16 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+.git/
+.gitignore
+.vscode/
+.env
+*.md
+Dockerfile
+.dockerignore
+
+# Other tutorial files not needed in the image
+hello-world.py
+path-query-param.py
+pydantic-schema-validation.py
