@@ -134,8 +134,10 @@ After the local checks pass (3.3–3.6), ship the same image with Podman. Skip 3
 
 **1. Build the amd64 image** (Cloud Run is amd64 only; the native arm64 build from 3.3 will fail there):
 
+Build with `--platform linux/amd64` for Google Cloud Run
+
 ```bash
-podman build --platform linux/amd64 -t docker.io/<dockerhub-username>/fastapi-cloud-run:1.0.0 .
+podman build --platform linux/amd64 -t docker.io/satznova/fastapi-cloud-run:1.0.0 .
 # behind a TLS-re-signing proxy, add: --build-arg PIP_INDEX_URL=<internal-mirror-simple-url>
 ```
 
@@ -143,11 +145,11 @@ podman build --platform linux/amd64 -t docker.io/<dockerhub-username>/fastapi-cl
 
 ```bash
 podman login docker.io
-podman push docker.io/<dockerhub-username>/fastapi-cloud-run:1.0.0
+podman push docker.io/satznova/fastapi-cloud-run:1.0.0
 
 # optional: also tag/push latest
-podman tag  docker.io/<dockerhub-username>/fastapi-cloud-run:1.0.0 docker.io/<dockerhub-username>/fastapi-cloud-run:latest
-podman push docker.io/<dockerhub-username>/fastapi-cloud-run:latest
+podman tag  docker.io/satznova/fastapi-cloud-run:1.0.0 docker.io/satznova/fastapi-cloud-run:latest
+podman push docker.io/satznova/fastapi-cloud-run:latest
 ```
 
 **3. Deploy to Cloud Run** (`gcloud` only; Podman isn't involved). Cloud Run can't pull `docker.io` directly, so go through an Artifact Registry remote repo proxying Docker Hub:
